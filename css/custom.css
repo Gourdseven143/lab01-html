@@ -1,0 +1,38 @@
+
+/* Campus Events Portal - Custom CSS */
+
+/* Brand colors */
+:root {
+    --campus-primary: #145da0;
+}
+
+/* Navbar branding */
+.navbar-brand {
+    color: var(--campus-primary);
+}
+
+/* Consistent section spacing */
+section {
+    scroll-margin-top: 1rem;
+}
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #f0ad4e;
+    outline-offset: 3px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
