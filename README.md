@@ -1,66 +1,232 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Lab 3: Server Programming
+## Campus Events Portal - Laravel 12
 
-## About Laravel
+### 1. Project Overview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Campus Events Portal is a web application developed using Laravel 12 and PHP.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+This project demonstrates server-side programming concepts, including:
+- HTTP request handling
+- Laravel routing
+- Controllers
+- Blade template inheritance
+- Form Request validation
+- HTTP responses and redirects
+- Feature testing
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The application allows users to browse campus events, view event details, and submit event registrations.
 
-## Learning Laravel
+**Note:** Registration data is not stored in a database in Lab 3. Successful submissions display a confirmation page only.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 2. Technologies Used
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- PHP 8.2+
+- Laravel 12
+- Composer
+- Blade Templates
+- SQLite (Laravel default development environment)
+- PHPUnit / Laravel Feature Testing
+- HTML and CSS
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 3. Project Requirements
 
-## Laravel Sponsors
+Before running this project, install:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.2 or later
+- Composer 2.x
+- Node.js and npm (if frontend asset compilation is required)
 
-### Premium Partners
+### 4. Installation Instructions
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+Clone the repository:
 
-## Contributing
+```bash
+git clone https://github.com/Gourdseven143/lab01-html.git
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Navigate to the project directory:
 
-## Code of Conduct
+```bash
+cd campus-events-portal
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+If you cloned the repository, switch to the Lab 3 branch:
 
-## Security Vulnerabilities
+```bash
+git switch lab3-laravel-server-programming
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Install PHP dependencies:
 
-## License
+```bash
+composer install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Copy the environment configuration:
+
+```bash
+cp .env.example .env
+```
+
+Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+Create the SQLite database file if it does not exist:
+
+```bash
+touch database/database.sqlite
+```
+
+Run database migrations:
+
+```bash
+php artisan migrate
+```
+
+### 5. Environment Configuration
+
+The application uses the default SQLite configuration.
+
+Check the `.env` file:
+
+```env
+DB_CONNECTION=sqlite
+```
+
+The application key is generated using:
+
+```bash
+php artisan key:generate
+```
+
+**Security:** The `.env` file is excluded from Git version control. Do not upload application secrets.
+
+### 6. Run the Application
+
+Start the Laravel development server:
+
+```bash
+php artisan serve
+```
+
+Open the application in a browser:
+
+http://127.0.0.1:8000
+
+### 7. Available Routes
+
+| HTTP Method | URI | Route Name | Description |
+|---|---|---|---|
+| GET | `/` | `events.index` | Display all campus events |
+| GET | `/events/{event}` | `events.show` | Display event details |
+| POST | `/registrations` | `registrations.store` | Process event registration |
+
+View registered routes:
+
+```bash
+php artisan route:list
+```
+
+### 8. Form Validation
+
+Registration requests are validated using:
+
+`app/Http/Requests/StoreRegistrationRequest.php`
+
+| Field | Validation Rules |
+|---|---|
+| name | required, string, max:100 |
+| email | required, email, max:150 |
+| event_id | required, integer, in:1,2,3 |
+| attendance_mode | required, in:physical,online |
+| terms | accepted |
+
+Validation failures redirect users back to the registration form with field-specific error messages and old input.
+
+Successful submissions display a registration confirmation page.
+
+No database persistence is implemented in this lab.
+
+### 9. Running Tests
+
+Run the automated test suite:
+
+```bash
+php artisan test
+```
+
+Feature tests are located in:
+
+`tests/Feature/EventPageTest.php`
+
+The tests cover:
+
+1. Event list page returns HTTP 200.
+2. Known event detail page returns HTTP 200.
+3. Unknown event returns HTTP 404.
+4. Invalid registration redirects back with validation errors.
+5. Valid registration displays the confirmation page.
+
+### 10. Test Results
+
+Latest local test result:
+
+```text
+Tests: 7 passed (17 assertions)
+```
+
+### 11. Project Structure
+
+```text
+campus-events-portal/
+├── app/
+│   └── Http/
+│       ├── Controllers/
+│       │   ├── EventController.php
+│       │   └── RegistrationController.php
+│       └── Requests/
+│           └── StoreRegistrationRequest.php
+├── resources/
+│   └── views/
+│       ├── layouts/
+│       │   └── app.blade.php
+│       ├── events/
+│       │   ├── index.blade.php
+│       │   └── show.blade.php
+│       └── registrations/
+│           └── confirmation.blade.php
+├── routes/
+│   └── web.php
+├── tests/
+│   └── Feature/
+│       └── EventPageTest.php
+├── database/
+├── .env.example
+├── composer.json
+└── README.md
+
+### 12. Evidence
+
+Evidence for this lab includes:
+
+- Laravel application running in the browser.
+- Event list and event detail pages.
+- Unknown event returning HTTP 404.
+- Successful registration confirmation.
+- Invalid registration validation errors.
+- `php artisan route:list` output.
+- `php artisan test` output.
+
+### 13. GitHub Repository
+
+Repository:
+
+https://github.com/Gourdseven143/lab01-html
+
+Lab 3 Branch:
+
+https://github.com/Gourdseven143/lab01-html/tree/lab3-laravel-server-programming
