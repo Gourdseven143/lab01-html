@@ -256,7 +256,13 @@
         Fill in the form below.
     </p>
 
-    <form id="registrationForm" class="needs-validation" novalidate>
+    <form
+    id="registrationForm"
+    class="needs-validation"
+    action="register.php"
+    method="POST"
+    novalidate
+>
 
         <!-- Name -->
         <div class="mb-3">
@@ -379,38 +385,21 @@
         crossorigin="anonymous">
     </script>
 
-    <!-- Registration Form Validation -->
-    <script>
+<!-- Registration Form Validation -->
+<script>
+    const registrationForm = document.getElementById('registrationForm');
 
-        const registrationForm = document.getElementById('registrationForm');
-        const successMessage = document.getElementById('formSuccess');
+    registrationForm.addEventListener('submit', function (event) {
 
-        registrationForm.addEventListener('submit', function (event) {
-
+        if (!registrationForm.checkValidity()) {
             event.preventDefault();
+            event.stopPropagation();
+        }
 
-            successMessage.classList.add('d-none');
+        registrationForm.classList.add('was-validated');
 
-            if (!registrationForm.checkValidity()) {
-
-                event.stopPropagation();
-
-                registrationForm.classList.add('was-validated');
-
-                return;
-            }
-
-            registrationForm.classList.add('was-validated');
-
-            successMessage.classList.remove('d-none');
-
-            registrationForm.reset();
-
-            registrationForm.classList.remove('was-validated');
-
-        });
-
-    </script>
+    });
+</script>
 
 </body>
 </html>
