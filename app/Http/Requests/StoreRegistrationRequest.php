@@ -15,19 +15,6 @@ class StoreRegistrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('registrations', 'email')
-                    ->where(fn ($query) => $query->where(
-                        'event_id',
-                        $this->input('event_id')
-                    )),
-            ],
-
             'event_id' => [
                 'required',
                 'integer',
@@ -46,10 +33,6 @@ class StoreRegistrationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Please enter your full name.',
-            'email.required' => 'Please enter your email address.',
-            'email.email' => 'Please enter a valid email address.',
-            'email.unique' => 'You have already registered for this event.',
             'event_id.required' => 'Please select an event.',
             'event_id.exists' => 'The selected event does not exist.',
             'attendance_mode.required' => 'Please select an attendance mode.',

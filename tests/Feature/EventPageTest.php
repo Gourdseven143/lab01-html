@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\Registration;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,6 +23,11 @@ class EventPageTest extends TestCase
             'status' => 'upcoming',
             'category' => 'Social',
         ], $attributes));
+    }
+
+    private function createStudent(): User
+    {
+        return User::factory()->student()->create();
     }
 
     /**
@@ -192,49 +198,71 @@ class EventPageTest extends TestCase
     }
 
     /**
-     * Test that invalid registration input is rejected.
+     * Test that invalid registration input is rejected for an authenticated student.
      */
     public function test_invalid_registration_redirects_back_with_validation_errors(): void
     {
         $event = $this->createEvent();
+        $student = $this->createStudent();
 
-        $response = $this->from(route('events.show', $event))
+        $response = $this->actingAs($student)
+            ->from(route('events.show', $event))
             ->post(route('registrations.store'), [
-                'name' => 'Alex Tan',
-                'email' => 'invalid-email',
+                'event_id' => $event->id,
+                'attendance_mode' => 'invalid-mode',
+                'terms' => '',
+            ]);
+
+        $response->assertRedirect(route('events.show', $event));
+        $response->assertSessionHasErrors([
+            'attendance_mode',
+            'terms',
+        ]);
+
+        $this->assertDatabaseCount('registrations', 0);
+    }
+
+    /**
+     * Test that a guest cannot register for an event.
+     */
+    public function test_guest_cannot_register_for_an_event(): void
+    {
+        $event = $this->createEvent();
+
+        $response = $this->postJson(route('registrations.store'), [
+            'event_id' => $event->id,
+            'attendance_mode' => 'physical',
+            'terms' => true,
+        ]);
+
+        $response->assertUnauthorized();
+
+        $this->assertDatabaseCount('registrations', 0);
+    }
+
+    /**
+     * Test that valid registration is saved using the authenticated student's details.
+     */
+    public function test_valid_registration_is_saved_successfully(): void
+    {
+        $event = $this->createEvent();
+        $student = $this->createStudent();
+
+        $response = $this->actingAs($student)
+            ->post(route('registrations.store'), [
                 'event_id' => $event->id,
                 'attendance_mode' => 'physical',
                 'terms' => '1',
             ]);
 
         $response->assertRedirect(route('events.show', $event));
-        $response->assertSessionHasErrors('email');
-
-        $this->assertDatabaseCount('registrations', 0);
-    }
-
-    /**
-     * Test that valid registration is saved and redirects to event details.
-     */
-    public function test_valid_registration_is_saved_successfully(): void
-    {
-        $event = $this->createEvent();
-
-        $response = $this->post(route('registrations.store'), [
-            'name' => 'Alex Tan',
-            'email' => 'alex@example.com',
-            'event_id' => $event->id,
-            'attendance_mode' => 'physical',
-            'terms' => '1',
-        ]);
-
-        $response->assertRedirect(route('events.show', $event));
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('registrations', [
             'event_id' => $event->id,
-            'name' => 'Alex Tan',
-            'email' => 'alex@example.com',
+            'user_id' => $student->id,
+            'name' => $student->name,
+            'email' => $student->email,
             'attendance_mode' => 'physical',
         ]);
     }

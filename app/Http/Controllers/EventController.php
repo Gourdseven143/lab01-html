@@ -14,9 +14,10 @@ class EventController extends Controller
      */
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Event::class);
+
         $query = Event::query();
 
-        // Filter events by status.
         $allowedStatuses = [
             'upcoming',
             'ongoing',
@@ -28,7 +29,6 @@ class EventController extends Controller
             $query->where('status', $request->input('status'));
         }
 
-        // Filter events by category.
         $allowedCategories = [
             'Academic',
             'Workshop',
@@ -41,7 +41,6 @@ class EventController extends Controller
             $query->where('category', $request->input('category'));
         }
 
-        // Filter events by availability.
         if ($request->input('availability') === 'available') {
             $query->whereRaw(
                 '(SELECT COUNT(*) FROM registrations
@@ -54,7 +53,6 @@ class EventController extends Controller
             );
         }
 
-        // Search events by title or venue.
         if ($request->filled('search')) {
             $search = $request->input('search');
 
@@ -78,6 +76,8 @@ class EventController extends Controller
      */
     public function create()
     {
+        $this->authorize('create', Event::class);
+
         return view('events.create');
     }
 
@@ -86,7 +86,9 @@ class EventController extends Controller
      */
     public function store(StoreEventRequest $request)
     {
-        Event::create($request->validated());
+        $this->authorize('create', Event::class);
+
+        $request->user()->events()->create($request->validated());
 
         return redirect()
             ->route('events.index')
@@ -98,6 +100,8 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
+        $this->authorize('view', $event);
+
         $event->load('registrations');
 
         return view('events.show', compact('event'));
@@ -108,6 +112,8 @@ class EventController extends Controller
      */
     public function edit(Event $event)
     {
+        $this->authorize('update', $event);
+
         return view('events.edit', compact('event'));
     }
 
@@ -116,6 +122,8 @@ class EventController extends Controller
      */
     public function update(UpdateEventRequest $request, Event $event)
     {
+        $this->authorize('update', $event);
+
         $validated = $request->validated();
 
         $registrationCount = $event->registrations()->count();
@@ -140,6 +148,8 @@ class EventController extends Controller
      */
     public function destroy(Event $event)
     {
+        $this->authorize('delete', $event);
+
         $event->delete();
 
         return redirect()

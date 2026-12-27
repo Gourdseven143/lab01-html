@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Event;
 use App\Models\Registration;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,6 +26,14 @@ class EventApiTest extends TestCase
             'status' => 'upcoming',
             'category' => 'Social',
         ], $attributes));
+    }
+
+    /**
+     * Create a student for testing.
+     */
+    private function createStudent(): User
+    {
+        return User::factory()->student()->create();
     }
 
     /**
@@ -182,13 +191,14 @@ class EventApiTest extends TestCase
             'capacity' => 10,
         ]);
 
-        $response = $this->postJson(route('registrations.store'), [
-            'name' => 'Alex Tan',
-            'email' => 'alex@example.com',
-            'event_id' => $event->id,
-            'attendance_mode' => 'physical',
-            'terms' => true,
-        ]);
+        $student = $this->createStudent();
+
+        $response = $this->actingAs($student)
+            ->postJson(route('registrations.store'), [
+                'event_id' => $event->id,
+                'attendance_mode' => 'physical',
+                'terms' => true,
+            ]);
 
         $response->assertCreated()
             ->assertJson([
@@ -204,8 +214,9 @@ class EventApiTest extends TestCase
 
         $this->assertDatabaseHas('registrations', [
             'event_id' => $event->id,
-            'name' => 'Alex Tan',
-            'email' => 'alex@example.com',
+            'user_id' => $student->id,
+            'name' => $student->name,
+            'email' => $student->email,
             'attendance_mode' => 'physical',
         ]);
     }
@@ -217,18 +228,17 @@ class EventApiTest extends TestCase
     {
         $event = $this->createEvent();
 
-        $response = $this->postJson(route('registrations.store'), [
-            'name' => '',
-            'email' => 'invalid-email',
-            'event_id' => $event->id,
-            'attendance_mode' => 'invalid',
-            'terms' => false,
-        ]);
+        $student = $this->createStudent();
+
+        $response = $this->actingAs($student)
+            ->postJson(route('registrations.store'), [
+                'event_id' => $event->id,
+                'attendance_mode' => 'invalid',
+                'terms' => false,
+            ]);
 
         $response->assertUnprocessable()
             ->assertJsonValidationErrors([
-                'name',
-                'email',
                 'attendance_mode',
                 'terms',
             ]);
@@ -243,22 +253,25 @@ class EventApiTest extends TestCase
     {
         $event = $this->createEvent();
 
+        $student = $this->createStudent();
+
         Registration::factory()
             ->for($event)
             ->create([
-                'email' => 'alex@example.com',
+                'user_id' => $student->id,
+                'name' => $student->name,
+                'email' => $student->email,
             ]);
 
-        $response = $this->postJson(route('registrations.store'), [
-            'name' => 'Alex Tan',
-            'email' => 'alex@example.com',
-            'event_id' => $event->id,
-            'attendance_mode' => 'physical',
-            'terms' => true,
-        ]);
+        $response = $this->actingAs($student)
+            ->postJson(route('registrations.store'), [
+                'event_id' => $event->id,
+                'attendance_mode' => 'physical',
+                'terms' => true,
+            ]);
 
         $response->assertUnprocessable()
-            ->assertJsonValidationErrors('email');
+            ->assertJsonValidationErrors('event_id');
 
         $this->assertDatabaseCount('registrations', 1);
     }
@@ -276,17 +289,39 @@ class EventApiTest extends TestCase
             ->for($event)
             ->create();
 
-        $response = $this->postJson(route('registrations.store'), [
-            'name' => 'Alex Tan',
-            'email' => 'newuser@example.com',
-            'event_id' => $event->id,
-            'attendance_mode' => 'physical',
-            'terms' => true,
-        ]);
+        $student = $this->createStudent();
+
+        $response = $this->actingAs($student)
+            ->postJson(route('registrations.store'), [
+                'event_id' => $event->id,
+                'attendance_mode' => 'physical',
+                'terms' => true,
+            ]);
 
         $response->assertUnprocessable()
             ->assertJsonValidationErrors('event_id');
 
         $this->assertDatabaseCount('registrations', 1);
+    }
+
+    /**
+     * Test that guests cannot register for events.
+     */
+    public function test_guest_cannot_register_for_an_event(): void
+    {
+        $event = $this->createEvent();
+
+        $response = $this->postJson(
+            route('registrations.store'),
+            [
+                'event_id' => $event->id,
+                'attendance_mode' => 'physical',
+                'terms' => true,
+            ]
+        );
+
+        $response->assertUnauthorized();
+
+        $this->assertDatabaseCount('registrations', 0);
     }
 }

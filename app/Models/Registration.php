@@ -12,6 +12,7 @@ class Registration extends Model
 
     protected $fillable = [
         'event_id',
+        'user_id',
         'name',
         'email',
         'attendance_mode',
@@ -21,11 +22,23 @@ class Registration extends Model
     {
         return [
             'event_id' => 'integer',
+            'user_id' => 'integer',
         ];
     }
 
+    /**
+     * Event associated with this registration.
+     */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
+    }
+
+    /**
+     * Student who created this registration.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

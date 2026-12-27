@@ -3,59 +3,38 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRegistrationRequest;
-use App\Models\Event;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use App\Models\Registration;
+use App\Services\RegistrationService;
+use Illuminate\Support\Facades\Gate;
 
 class RegistrationController extends Controller
 {
+    protected RegistrationService $registrationService;
+
+    public function __construct(RegistrationService $registrationService)
+    {
+        $this->registrationService = $registrationService;
+    }
+
     /**
-     * Store a registration using a database transaction.
+     * Store a registration for the authenticated student.
      */
     public function store(StoreRegistrationRequest $request)
     {
+        // Only students are allowed to register.
+        Gate::authorize('create', Registration::class);
+
+        // Get validated input.
         $data = $request->validated();
 
-        DB::transaction(function () use ($data) {
+        // Get the authenticated user.
+        $user = $request->user();
 
-            // Lock the event row to prevent concurrent overbooking.
-            $event = Event::whereKey($data['event_id'])
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            // Check capacity inside the transaction.
-            $registrationCount = $event->registrations()->count();
-
-            if ($registrationCount >= $event->capacity) {
-                throw ValidationException::withMessages([
-                    'event_id' => 'Sorry, this event is fully booked.',
-                ]);
-            }
-
-            // Check duplicate registration inside the transaction.
-            $alreadyRegistered = $event->registrations()
-                ->where('email', $data['email'])
-                ->exists();
-
-            if ($alreadyRegistered) {
-                throw ValidationException::withMessages([
-                    'email' => 'You have already registered for this event.',
-                ]);
-            }
-
-            // Save registration to the database.
-            $event->registrations()->create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'attendance_mode' => $data['attendance_mode'],
-            ]);
-        });
+        // Delegate business logic to the service.
+        $event = $this->registrationService->register($data, $user);
 
         // Return JSON for Vue Fetch API requests.
         if ($request->expectsJson()) {
-            $event = Event::withCount('registrations')
-                ->findOrFail($data['event_id']);
-
             $remaining = max(
                 $event->capacity - $event->registrations_count,
                 0

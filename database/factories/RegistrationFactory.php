@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Event;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -14,6 +15,7 @@ class RegistrationFactory extends Factory
     {
         return [
             'event_id' => Event::factory(),
+            'user_id' => User::factory()->student(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'attendance_mode' => fake()->randomElement([

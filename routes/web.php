@@ -24,14 +24,37 @@ Route::get('/api/events/{event}/availability', [
     'show',
 ])->name('api.events.availability');
 
-// Display the events listing.
+// Public event listing.
 Route::get('/events', [EventController::class, 'index'])
     ->name('events.index');
 
-// Event CRUD routes except index.
-Route::resource('events', EventController::class)
-    ->except(['index']);
+// Protected event management routes.
+Route::middleware('auth')->group(function () {
 
-// Registration route.
-Route::post('/registrations', [RegistrationController::class, 'store'])
-    ->name('registrations.store');
+    // Keep /events/create before /events/{event}.
+    Route::get('/events/create', [EventController::class, 'create'])
+        ->name('events.create');
+
+    Route::post('/events', [EventController::class, 'store'])
+        ->name('events.store');
+
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])
+        ->name('events.edit');
+
+    Route::put('/events/{event}', [EventController::class, 'update'])
+        ->name('events.update');
+
+    Route::patch('/events/{event}', [EventController::class, 'update']);
+
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])
+        ->name('events.destroy');
+
+    // Registration requires authentication.
+    Route::post('/registrations', [RegistrationController::class, 'store'])
+        ->name('registrations.store');
+});
+
+// Public event details.
+// Keep this dynamic route after /events/create.
+Route::get('/events/{event}', [EventController::class, 'show'])
+    ->name('events.show');

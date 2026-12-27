@@ -7,10 +7,13 @@ use Illuminate\Validation\Rule;
 
 class UpdateEventRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
+public function authorize(): bool
+{
+    $event = $this->route('event');
+
+    return $event
+        && ($this->user()?->can('update', $event) ?? false);
+}
 
     public function rules(): array
     {

@@ -8,9 +8,9 @@ use Illuminate\Validation\Rule;
 class StoreEventRequest extends FormRequest
 {
     public function authorize(): bool
-    {
-        return true;
-    }
+{
+    return $this->user()?->can('create', \App\Models\Event::class) ?? false;
+}
 
     public function rules(): array
     {
