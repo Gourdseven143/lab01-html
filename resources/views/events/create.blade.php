@@ -97,6 +97,27 @@
             </select>
         </div>
 
+        <div class="form-group">
+            <label for="category">Category:</label>
+
+            <select id="category" name="category" required>
+                <option value="">Select a category</option>
+
+                @foreach (['Academic', 'Workshop', 'Sports', 'Social', 'Cultural'] as $category)
+                    <option
+                        value="{{ $category }}"
+                        {{ old('category', 'Social') === $category ? 'selected' : '' }}
+                    >
+                        {{ $category }}
+                    </option>
+                @endforeach
+            </select>
+
+            @error('category')
+                <p class="error">{{ $message }}</p>
+            @enderror
+        </div>
+
         <button type="submit" class="button">
             Create Event
         </button>

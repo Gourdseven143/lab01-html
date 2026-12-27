@@ -19,11 +19,12 @@ class ExampleTest extends TestCase
             'venue' => 'Computer Science Faculty',
             'capacity' => 30,
             'status' => 'upcoming',
+            'category' => 'Academic',
         ]);
 
-        $response = $this->get('/');
+        $response = $this->get(route('events.index'));
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertSee('Example Campus Event');
     }
 }

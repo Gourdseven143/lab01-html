@@ -25,6 +25,7 @@ class EventCrudTest extends TestCase
             'venue' => 'Computer Science Faculty',
             'capacity' => 30,
             'status' => 'upcoming',
+            'category' => 'Social',
         ], $attributes));
     }
 
@@ -32,7 +33,7 @@ class EventCrudTest extends TestCase
     {
         $event = $this->createEvent();
 
-        $response = $this->get('/');
+        $response = $this->get(route('events.index'));
 
         $response->assertOk();
         $response->assertSee($event->title);
@@ -59,6 +60,7 @@ class EventCrudTest extends TestCase
             'venue' => 'Main Lecture Hall',
             'capacity' => 50,
             'status' => 'upcoming',
+            'category' => 'Workshop',
         ]);
 
         $response->assertRedirect(route('events.index'));
@@ -68,6 +70,7 @@ class EventCrudTest extends TestCase
             'title' => 'New Testing Workshop',
             'venue' => 'Main Lecture Hall',
             'capacity' => 50,
+            'category' => 'Workshop',
         ]);
     }
 
@@ -80,6 +83,7 @@ class EventCrudTest extends TestCase
             'venue' => '',
             'capacity' => 0,
             'status' => 'invalid',
+            'category' => 'InvalidCategory',
         ]);
 
         $response->assertSessionHasErrors([
@@ -89,6 +93,7 @@ class EventCrudTest extends TestCase
             'venue',
             'capacity',
             'status',
+            'category',
         ]);
     }
 
@@ -103,6 +108,7 @@ class EventCrudTest extends TestCase
             'venue' => 'Engineering Building',
             'capacity' => 40,
             'status' => 'ongoing',
+            'category' => 'Academic',
         ]);
 
         $response->assertRedirect(route('events.show', $event));
@@ -113,6 +119,7 @@ class EventCrudTest extends TestCase
             'title' => 'Updated Campus Event',
             'capacity' => 40,
             'status' => 'ongoing',
+            'category' => 'Academic',
         ]);
     }
 
@@ -130,6 +137,7 @@ class EventCrudTest extends TestCase
                 'venue' => $event->venue,
                 'capacity' => 4,
                 'status' => $event->status,
+                'category' => $event->category,
             ]);
 
         $response->assertRedirect(route('events.edit', $event));

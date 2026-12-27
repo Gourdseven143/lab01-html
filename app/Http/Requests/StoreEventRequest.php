@@ -20,6 +20,10 @@ class StoreEventRequest extends FormRequest
             'starts_at' => ['required', 'date'],
             'venue' => ['required', 'string', 'max:150'],
             'capacity' => ['required', 'integer', 'min:1'],
+            'category' => [
+    'required',
+    Rule::in(['Academic', 'Workshop', 'Sports', 'Social', 'Cultural']),
+],
             'status' => [
                 'required',
                 Rule::in([

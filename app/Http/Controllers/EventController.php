@@ -17,13 +17,46 @@ class EventController extends Controller
         $query = Event::query();
 
         // Filter events by status.
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
+        $allowedStatuses = [
+            'upcoming',
+            'ongoing',
+            'completed',
+            'cancelled',
+        ];
+
+        if (in_array($request->input('status'), $allowedStatuses, true)) {
+            $query->where('status', $request->input('status'));
+        }
+
+        // Filter events by category.
+        $allowedCategories = [
+            'Academic',
+            'Workshop',
+            'Sports',
+            'Social',
+            'Cultural',
+        ];
+
+        if (in_array($request->input('category'), $allowedCategories, true)) {
+            $query->where('category', $request->input('category'));
+        }
+
+        // Filter events by availability.
+        if ($request->input('availability') === 'available') {
+            $query->whereRaw(
+                '(SELECT COUNT(*) FROM registrations
+                WHERE registrations.event_id = events.id) < events.capacity'
+            );
+        } elseif ($request->input('availability') === 'full') {
+            $query->whereRaw(
+                '(SELECT COUNT(*) FROM registrations
+                WHERE registrations.event_id = events.id) >= events.capacity'
+            );
         }
 
         // Search events by title or venue.
         if ($request->filled('search')) {
-            $search = $request->search;
+            $search = $request->input('search');
 
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
@@ -81,28 +114,26 @@ class EventController extends Controller
     /**
      * Update the specified event.
      */
+    public function update(UpdateEventRequest $request, Event $event)
+    {
+        $validated = $request->validated();
 
-public function update(UpdateEventRequest $request, Event $event)
-{
-    $validated = $request->validated();
+        $registrationCount = $event->registrations()->count();
 
-    $registrationCount = $event->registrations()->count();
+        if ($validated['capacity'] < $registrationCount) {
+            return back()
+                ->withErrors([
+                    'capacity' => "Capacity cannot be less than the current number of registrations ({$registrationCount}).",
+                ])
+                ->withInput();
+        }
 
-    if ($validated['capacity'] < $registrationCount) {
-        return back()
-            ->withErrors([
-                'capacity' => "Capacity cannot be less than the current number of registrations ({$registrationCount}).",
-            ])
-            ->withInput();
+        $event->update($validated);
+
+        return redirect()
+            ->route('events.show', $event)
+            ->with('success', 'Event updated successfully.');
     }
-
-    $event->update($validated);
-
-    return redirect()
-        ->route('events.show', $event)
-        ->with('success', 'Event updated successfully.');
-}
-
 
     /**
      * Delete the specified event.

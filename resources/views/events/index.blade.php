@@ -18,24 +18,29 @@
     @endif
 
     {{-- Search and filter --}}
-    <form action="{{ route('events.index') }}" method="GET">
+    <form
+        action="{{ route('events.index') }}"
+        method="GET"
+        data-event-filter-form
+    >
 
         <div class="form-group">
             <label for="search">Search Events:</label>
 
             <input
-                type="text"
+                type="search"
                 id="search"
                 name="search"
                 value="{{ request('search') }}"
                 placeholder="Search by title or venue"
+                data-filter-search
             >
         </div>
 
         <div class="form-group">
             <label for="status">Filter by Status:</label>
 
-            <select id="status" name="status">
+            <select id="status" name="status" data-filter-status>
                 <option value="">All Statuses</option>
 
                 @foreach (['upcoming', 'ongoing', 'completed', 'cancelled'] as $status)
@@ -46,6 +51,49 @@
                         {{ ucfirst($status) }}
                     </option>
                 @endforeach
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="category">Filter by Category:</label>
+
+            <select id="category" name="category" data-filter-category>
+                <option value="">All Categories</option>
+
+                @foreach (['Academic', 'Workshop', 'Sports', 'Social', 'Cultural'] as $category)
+                    <option
+                        value="{{ $category }}"
+                        {{ request('category') === $category ? 'selected' : '' }}
+                    >
+                        {{ $category }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="availability">Filter by Availability:</label>
+
+            <select
+                id="availability"
+                name="availability"
+                data-filter-availability
+            >
+                <option value="">All Events</option>
+
+                <option
+                    value="available"
+                    {{ request('availability') === 'available' ? 'selected' : '' }}
+                >
+                    Available (Has Remaining Seats)
+                </option>
+
+                <option
+                    value="full"
+                    {{ request('availability') === 'full' ? 'selected' : '' }}
+                >
+                    Fully Booked
+                </option>
             </select>
         </div>
 
@@ -67,70 +115,162 @@
 
     <hr>
 
-    {{-- Event list --}}
-    @forelse ($events as $event)
+    {{-- Event Availability Checker --}}
+    <section aria-labelledby="availability-heading">
 
-        <div class="event-card">
+        <h3 id="availability-heading">
+            Check Event Availability
+        </h3>
 
-            <h3>{{ $event->title }}</h3>
+        <p>
+            Select an event to check its current remaining seats.
+        </p>
 
-            <p>{{ $event->description }}</p>
+        <div class="form-group">
 
-            <p>
-                <strong>Date:</strong>
-                {{ $event->starts_at->format('d M Y, h:i A') }}
-            </p>
+            <label for="availability-event">
+                Select Event:
+            </label>
 
-            <p>
-                <strong>Venue:</strong>
-                {{ $event->venue }}
-            </p>
-
-            <p>
-                <strong>Capacity:</strong>
-                {{ $event->registrations_count }} / {{ $event->capacity }}
-            </p>
-
-            <p>
-                <strong>Status:</strong>
-                {{ ucfirst($event->status) }}
-            </p>
-
-            <a
-                href="{{ route('events.show', $event) }}"
-                class="button"
+            <select
+                id="availability-event"
+                data-availability-select
             >
-                View Details
-            </a>
+                <option value="">
+                    Select an event
+                </option>
 
-            <a
-                href="{{ route('events.edit', $event) }}"
-                class="button"
-            >
-                Edit
-            </a>
+                @foreach ($events as $event)
+                    <option
+                        value="{{ $event->id }}"
+                        data-availability-url="{{ route('api.events.availability', $event) }}"
+                    >
+                        {{ $event->title }}
+                    </option>
+                @endforeach
 
-            <form
-                action="{{ route('events.destroy', $event) }}"
-                method="POST"
-                style="display:inline;"
-                onsubmit="return confirm('Are you sure you want to delete this event?');"
-            >
-                @csrf
-                @method('DELETE')
-
-                <button type="submit" class="button">
-                    Delete
-                </button>
-            </form>
+            </select>
 
         </div>
 
-    @empty
+        <p
+            data-availability-result
+            role="status"
+            aria-live="polite"
+            data-state="empty"
+        >
+            Select an event to check availability.
+        </p>
 
-        <p>No events found.</p>
+    </section>
 
-    @endforelse
+    <hr>
+
+    {{-- Filter result information --}}
+    <p
+        data-filter-result-count
+        aria-live="polite"
+        role="status"
+    >
+        Showing {{ $events->count() }} events on this page.
+    </p>
+
+    {{-- Event list --}}
+    <div data-event-list>
+
+        @forelse ($events as $event)
+
+            <div
+                class="event-card"
+                data-event-card
+                data-title="{{ $event->title }}"
+                data-venue="{{ $event->venue }}"
+                data-status="{{ $event->status }}"
+                data-category="{{ $event->category }}"
+                data-available="{{ $event->registrations_count < $event->capacity ? 'true' : 'false' }}"
+            >
+
+                <h3>{{ $event->title }}</h3>
+
+                <p>{{ $event->description }}</p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ $event->starts_at->format('d M Y, h:i A') }}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    {{ $event->venue }}
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ $event->category }}
+                </p>
+
+                <p>
+                    <strong>Capacity:</strong>
+                    {{ $event->registrations_count }} / {{ $event->capacity }}
+                </p>
+
+                <p>
+                    <strong>Availability:</strong>
+
+                    @if ($event->registrations_count < $event->capacity)
+                        <span>Available</span>
+                    @else
+                        <span>Fully Booked</span>
+                    @endif
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+                    {{ ucfirst($event->status) }}
+                </p>
+
+                <a
+                    href="{{ route('events.show', $event) }}"
+                    class="button"
+                >
+                    View Details
+                </a>
+
+                <a
+                    href="{{ route('events.edit', $event) }}"
+                    class="button"
+                >
+                    Edit
+                </a>
+
+                <form
+                    action="{{ route('events.destroy', $event) }}"
+                    method="POST"
+                    style="display:inline;"
+                    data-confirm-delete
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit" class="button">
+                        Delete
+                    </button>
+                </form>
+
+            </div>
+
+        @empty
+
+            <p>No events found.</p>
+
+        @endforelse
+
+        {{-- JavaScript-only empty result message --}}
+        <p data-filter-empty hidden>
+            No events match your current filters.
+        </p>
+
+    </div>
 
     {{-- Pagination --}}
     <div class="pagination">
