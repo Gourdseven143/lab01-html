@@ -8,6 +8,16 @@ use App\Http\Controllers\RegistrationController;
 // Redirect the homepage to the events listing.
 Route::redirect('/', '/events');
 
+// Vue Event Explorer page.
+Route::view('/explorer', 'explorer')
+    ->name('events.explorer');
+
+// Events JSON API for Vue Explorer.
+Route::get('/api/events', [
+    \App\Http\Controllers\EventApiController::class,
+    'index',
+])->name('api.events.index');
+
 // Event availability JSON API.
 Route::get('/api/events/{event}/availability', [
     EventAvailabilityController::class,

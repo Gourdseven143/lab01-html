@@ -1,11 +1,11 @@
-# Lab 5: Client-Side Scripting
-## Campus Events Portal - Laravel 12
+# Lab 6: Web Client Framework
+## Campus Events Portal — Laravel 12 and Vue 3
 
-### 1. Project Overview
+## 1. Project Overview
 
-Campus Events Portal is a web application developed using Laravel 12, PHP, MySQL, Blade Templates, and modern JavaScript.
+Campus Events Portal is a web application developed using Laravel 12, PHP, MySQL, Blade Templates, JavaScript ES Modules, and Vue 3.
 
-This project demonstrates the integration of client-side scripting with Laravel server-side functionality.
+This project demonstrates the integration of a modern client-side framework with Laravel through JSON APIs.
 
 The application allows users to:
 
@@ -15,11 +15,15 @@ The application allows users to:
 - Create, update, and delete events.
 - Register for campus events.
 - Check event availability through a JSON API.
-- Receive immediate form feedback through JavaScript.
+- Explore events through an interactive Vue 3 interface.
+- Submit registrations without a full page reload.
+- Receive client-side and server-side validation feedback.
 
-The application uses progressive enhancement. Core functionality remains available through server-side Laravel processing, even when JavaScript is disabled.
+The project uses Laravel for server-side processing, database management, and validation, while Vue 3 manages the interactive Event Explorer interface.
 
-### 2. Technologies Used
+The original Blade-based event pages and Lab 5 JavaScript enhancements are retained.
+
+## 2. Technologies Used
 
 - PHP 8.2+
 - Laravel 12
@@ -27,15 +31,18 @@ The application uses progressive enhancement. Core functionality remains availab
 - Composer 2.x
 - Node.js 22+
 - npm
-- Vite 6
+- Vite 6.4.6
+- Vue 3.5.42
+- @vitejs/plugin-vue 6.1.2
 - JavaScript ES Modules
 - Blade Templates
 - Tailwind CSS 4
 - Axios
-- PHPUnit / Laravel Feature Testing
+- Fetch API
 - HTML and CSS
+- PHPUnit / Laravel Feature Testing
 
-### 3. Project Requirements
+## 3. Project Requirements
 
 Before running this project, install:
 
@@ -45,7 +52,7 @@ Before running this project, install:
 - Node.js and npm
 - A modern web browser
 
-### 4. Installation Instructions
+## 4. Installation Instructions
 
 Clone the repository:
 
@@ -59,10 +66,10 @@ Navigate to the project directory:
 cd campus-events-portal
 ```
 
-Switch to the Lab 5 branch:
+Switch to the Lab 6 branch:
 
 ```bash
-git switch lab5-client-side-scripting
+git switch lab6-vue-client-framework
 ```
 
 Install PHP dependencies:
@@ -89,7 +96,7 @@ Generate the application key:
 php artisan key:generate
 ```
 
-### 5. Database Configuration
+## 5. Database Configuration
 
 This project uses MySQL for persistent event and registration data.
 
@@ -125,9 +132,9 @@ The migrations create the required tables and relationships:
 
 The registrations table has a foreign key relationship with events. Deleting an event also deletes its associated registrations through cascade deletion.
 
-**Important:** Do not use `php artisan migrate:fresh` on a database containing data you want to preserve. This command drops existing tables before recreating them.
+**Important:** Do not use `php artisan migrate:fresh` on a database containing data you want to preserve.
 
-### 6. Running the Application
+## 6. Running the Application
 
 Start the Laravel development server:
 
@@ -143,17 +150,18 @@ npm run dev
 
 Open the application in a browser:
 
-http://127.0.0.1:8000
+- Original application: http://127.0.0.1:8000/events
+- Vue Event Explorer: http://127.0.0.1:8000/explorer
 
-For a production-style frontend build, run:
+For a production-style frontend build:
 
 ```bash
 npm run build
 ```
 
-### 7. Main Features
+## 7. Main Features
 
-#### 7.1 Event Management (CRUD)
+### 7.1 Event Management (CRUD)
 
 The application supports:
 
@@ -164,7 +172,7 @@ The application supports:
 - Validating event information.
 - Preventing event capacity from being reduced below the current number of registrations.
 
-#### 7.2 Event Filtering
+### 7.2 Event Filtering
 
 Users can filter events by:
 
@@ -173,143 +181,326 @@ Users can filter events by:
 - Event category.
 - Availability.
 
-Server-side filtering is handled by Laravel. Client-side JavaScript also provides immediate filtering of the currently rendered event cards.
+Laravel handles server-side filtering, while the frontend provides interactive filter controls.
 
-The result count and empty-result message are updated dynamically.
-
-#### 7.3 Registration Form Enhancement
+### 7.3 Registration Form Enhancement
 
 The registration form includes:
 
-- Name character counter.
-- Immediate email input feedback.
-- Conditional attendance information for physical and online attendance.
-- Server-side validation error summary.
-- Focus management for validation errors.
+- Name validation.
+- Email validation.
+- Attendance mode selection.
+- Terms and conditions acceptance.
+- Server-side validation error display.
+- Duplicate registration prevention.
+- Event capacity validation.
 
 Laravel remains responsible for final validation and registration processing.
 
-#### 7.4 Event Availability Checker
+### 7.4 Event Availability Checker
 
-Users can select an event to check its remaining capacity.
-
-The frontend uses the Fetch API to request JSON data from Laravel.
+The application uses the Fetch API to retrieve event availability information from Laravel.
 
 The interface handles:
 
 - Loading state.
 - Successful availability response.
 - Fully booked events.
-- Empty selection.
 - HTTP errors.
 - Invalid JSON responses.
 - Cancelled or outdated requests.
 
-### 8. JavaScript Modules
+### 7.5 Vue Event Explorer
 
-The application uses JavaScript ES Modules managed by Vite.
+The Vue Event Explorer provides an interactive interface for browsing campus events.
 
-JavaScript is separated into dedicated modules:
+Features include:
 
-| Module | Responsibility |
-|---|---|
-| `app.js` | Main JavaScript entry point |
-| `bootstrap.js` | Axios configuration |
-| `event-filter.js` | Event filtering and delete confirmation |
-| `registration-form.js` | Registration form enhancement |
-| `event-availability.js` | Fetch API and availability checking |
+- Initial event loading.
+- Search by event title or venue.
+- Category filtering.
+- Availability filtering.
+- Paginated event results.
+- Event selection.
+- Registration interaction.
+- Loading, empty, and error states.
+- Retry after API failure.
+- URL query parameter synchronization.
+- Browser back and forward navigation.
 
-The modules use:
+The Vue interface retrieves event data through Laravel JSON APIs.
 
-- `addEventListener()` for DOM events.
-- `data-*` attributes for JavaScript hooks.
-- `fetch()` for JSON API requests.
-- `AbortController` for cancelling obsolete requests.
-- `textContent` for safely displaying dynamic text.
+## 8. Vue 3 Architecture
 
-No inline JavaScript event handlers are required.
+Vue 3 is integrated into the existing Laravel application using Vite and `@vitejs/plugin-vue`.
 
-### 9. Available Routes
+The application mounts one Vue application to the following Blade element:
 
-| HTTP Method | URI | Route Name | Description |
-|---|---|---|---|
-| GET | `/` | - | Redirect to events listing |
-| GET | `/events` | `events.index` | Display and filter events |
-| GET | `/events/create` | `events.create` | Display event creation form |
-| POST | `/events` | `events.store` | Create an event |
-| GET | `/events/{event}` | `events.show` | Display event details |
-| GET | `/events/{event}/edit` | `events.edit` | Display event editing form |
-| PUT/PATCH | `/events/{event}` | `events.update` | Update an event |
-| DELETE | `/events/{event}` | `events.destroy` | Delete an event |
-| POST | `/registrations` | `registrations.store` | Submit an event registration |
-| GET | `/api/events/{event}/availability` | `api.events.availability` | Return event availability as JSON |
-
-View registered routes:
-
-```bash
-php artisan route:list
+```html
+<div
+    id="event-explorer"
+    data-api-base-url="{{ url('/api') }}"
+    data-csrf-token="{{ csrf_token() }}"
+>
+</div>
 ```
 
-### 10. Event Availability JSON API
+Blade provides configuration values, including the API base URL and CSRF token.
+
+Vue owns the interactive Explorer interface inside the mount element.
+
+### 8.1 Vue Component Tree
+
+The component structure is:
+
+```text
+EventExplorer.vue
+│
+├── FilterPanel.vue
+│
+├── EventCard.vue
+│
+└── RegistrationPanel.vue
+```
+
+### 8.2 Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| EventExplorer.vue | Main state owner, API requests, filtering, pagination, and event coordination |
+| FilterPanel.vue | Search, category, and availability controls |
+| EventCard.vue | Displays individual event information and emits selection and registration events |
+| RegistrationPanel.vue | Registration form, v-model, client-side validation, and server error display |
+
+### 8.3 Component Communication
+
+The application uses Vue props and emits for parent-child communication.
+
+**Props:**
+
+- EventExplorer passes event data to EventCard.
+- EventExplorer passes filter values to FilterPanel.
+- EventExplorer passes the selected event and configuration to RegistrationPanel.
+
+**Emits:**
+
+- EventCard emits `select` and `register`.
+- FilterPanel emits filter updates, `apply`, and `clear`.
+- RegistrationPanel emits `submitted` and `cancel`.
+
+EventExplorer remains the main state owner.
+
+Child components do not directly mutate their received props.
+
+Event lists use database IDs as stable keys:
+
+```vue
+<EventCard
+    v-for="event in events"
+    :key="event.id"
+    :event="event"
+/>
+```
+
+### 8.4 Vue Reactivity
+
+The project uses Vue Composition API features:
+
+- `ref()` for reactive state.
+- `reactive()` for registration form data.
+- `computed()` for derived values.
+- `onMounted()` for initial data loading.
+- `onBeforeUnmount()` for cleanup.
+- `v-model` for controlled form inputs.
+
+## 9. Laravel JSON API
+
+The Vue frontend communicates with Laravel through JSON endpoints.
+
+### 9.1 Available API Endpoints
+
+| HTTP Method | URI | Description |
+|---|---|---|
+| GET | `/api/events` | Retrieve paginated events |
+| GET | `/api/events/{event}/availability` | Retrieve event availability |
+| POST | `/registrations` | Submit an event registration |
+
+### 9.2 Events API
 
 Endpoint:
 
 ```text
-GET /api/events/{event}/availability
+GET /api/events
 ```
+
+Supported query parameters:
+
+| Parameter | Description |
+|---|---|
+| `search` | Search by event title or venue |
+| `category` | Filter by event category |
+| `availability` | Filter available or fully booked events |
+| `status` | Filter by event status |
+| `page` | Select pagination page |
 
 Example:
 
 ```text
-GET http://127.0.0.1:8000/api/events/1/availability
+GET /api/events?category=Workshop&page=1
 ```
 
-Example JSON response:
+The API returns paginated JSON data containing:
+
+- Event ID.
+- Title.
+- Description.
+- Start date and time.
+- Venue.
+- Capacity.
+- Status.
+- Category.
+- Registration count.
+- Remaining seats.
+- Availability status.
+
+Example response structure:
 
 ```json
 {
-    "event_id": 1,
-    "event_title": "Web Development Workshop",
-    "capacity": 50,
-    "registrations_count": 10,
-    "remaining": 40,
-    "is_available": true,
-    "is_full": false
+    "data": [
+        {
+            "id": 1,
+            "title": "Web Development Workshop",
+            "description": "Learn modern web development.",
+            "starts_at": "2027-05-15T10:00:00+08:00",
+            "venue": "Computer Science Faculty",
+            "capacity": 50,
+            "status": "upcoming",
+            "category": "Workshop",
+            "registrations_count": 10,
+            "remaining": 40,
+            "is_available": true
+        }
+    ],
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 10,
+    "total": 1
 }
 ```
 
-The API returns:
+### 9.3 Registration API
 
-- Event ID and title.
-- Total event capacity.
-- Current registration count.
-- Remaining seats.
-- Availability status.
-- Full-capacity status.
+Endpoint:
 
-An unknown event returns HTTP 404.
+```text
+POST /registrations
+```
 
-### 11. Validation and Security
+The Vue frontend submits registration data using the Fetch API.
+
+Request fields:
+
+- `event_id`
+- `name`
+- `email`
+- `attendance_mode`
+- `terms`
+
+The request includes:
+
+- `Accept: application/json`
+- `Content-Type: application/json`
+- `X-CSRF-TOKEN`
+
+Successful registration returns HTTP 201 Created.
+
+Invalid registration returns HTTP 422 Unprocessable Content with field-specific validation errors.
+
+After successful registration, Laravel returns updated event capacity information so Vue can update the interface without a full page reload.
+
+## 10. Registration Validation and Security
 
 Server-side validation is implemented using Laravel Form Requests.
 
-The application validates event and registration data before processing requests.
+Registration validation includes:
+
+| Field | Validation |
+|---|---|
+| name | Required, string, maximum 100 characters |
+| email | Required, valid email, maximum 255 characters, unique per event |
+| event_id | Required, integer, existing event |
+| attendance_mode | Required, physical or online |
+| terms | Must be accepted |
 
 Additional safeguards include:
 
-- Allowed-value validation for event categories and statuses.
-- Email validation.
-- Required field validation.
-- Event capacity validation.
+- Laravel CSRF protection.
+- Server-side validation.
 - Duplicate registration prevention.
-- Database unique constraints.
-- Database transactions for registration processing.
-- CSRF protection through Laravel forms.
-- Safe DOM text insertion using `textContent`.
+- Database transactions.
+- `lockForUpdate()` to protect event capacity during concurrent registration.
+- Database constraints.
+- Client-side validation hints.
+- HTTP 422 validation error handling.
 
-Client-side feedback improves usability but does not replace server-side validation.
+Client-side validation improves usability but does not replace Laravel server-side validation.
 
-### 12. Automated Testing
+The original Blade registration workflow is retained.
+
+## 11. JavaScript Modules and Vue Services
+
+The application separates frontend functionality into dedicated modules and services.
+
+### 11.1 Existing JavaScript Modules
+
+| Module | Responsibility |
+|---|---|
+| `app.js` | Main JavaScript entry point and conditional Vue mounting |
+| `bootstrap.js` | Axios configuration |
+| `event-filter.js` | Existing event filtering and delete confirmation |
+| `registration-form.js` | Existing registration form enhancements |
+| `event-availability.js` | Existing availability checking |
+
+### 11.2 Vue API Service
+
+| File | Responsibility |
+|---|---|
+| `resources/js/vue/services/events-api.js` | Fetch event data and submit registrations |
+
+The API service handles:
+
+- Fetch requests.
+- Query parameters.
+- JSON parsing.
+- HTTP errors.
+- Registration submission.
+- CSRF headers.
+
+## 12. Error Handling and Accessibility
+
+The Vue Event Explorer provides:
+
+- Loading indicators.
+- Empty-result messages.
+- API error messages.
+- Retry functionality.
+- Registration validation summaries.
+- Field-specific error messages.
+- Accessible form labels.
+- Appropriate `role="status"` and `role="alert"` announcements.
+- Keyboard-accessible controls.
+- Visible focus indicators.
+
+The interface was manually tested for:
+
+- Keyboard navigation.
+- Keyboard activation.
+- Focus visibility.
+- 200% browser zoom.
+- Responsive layout.
+
+## 13. Automated Testing
 
 Run the complete automated test suite:
 
@@ -326,69 +517,78 @@ tests/Feature/
 The automated tests cover:
 
 **Event CRUD**
-1. Event listing.
-2. Event details.
-3. Event creation.
-4. Invalid event data.
-5. Event updates.
-6. Capacity validation.
-7. Event deletion.
-8. Cascade deletion of registrations.
+
+- Event listing.
+- Event details.
+- Event creation.
+- Invalid event data.
+- Event updates.
+- Capacity validation.
+- Event deletion.
+- Cascade deletion of registrations.
 
 **Registration**
-9. Successful registration.
-10. Duplicate registration prevention.
-11. Registration rejection when an event is full.
-12. Transaction rollback on exception.
 
-**Event Pages and API**
-13. Event listing response.
-14. Homepage redirection.
-15. Known event details.
-16. Unknown event response.
-17. Category filtering.
-18. Availability filtering.
-19. Correct availability JSON response.
-20. Fully booked event response.
-21. Unknown event API response.
-22. Invalid registration validation.
-23. Successful registration persistence.
+- Successful registration.
+- Invalid registration.
+- Duplicate registration prevention.
+- Registration rejection when an event is full.
+- Transaction rollback.
 
-The test suite also includes the default Laravel Unit and Feature example tests.
+**Event API**
 
-### 13. Manual Testing
+- Paginated JSON response.
+- Category filtering.
+- Search by title or venue.
+- Available event filtering.
+- Fully booked event filtering.
 
-Manual frontend and failure-state testing is documented in:
+**JSON Registration**
 
-```text
-manual-test.md
-```
+- Successful registration with HTTP 201.
+- Invalid registration with HTTP 422.
+- Duplicate registration rejection.
+- Full-capacity registration rejection.
 
-The manual test plan covers:
+### 13.1 Latest Automated Test Results
 
-- Event filtering.
-- Registration form behavior.
-- Availability API responses.
-- Loading and error states.
-- Slow network behavior.
-- HTTP 404, 422, and 500 scenarios.
-- Invalid JSON responses.
-- Rapid event selection.
-- JavaScript-disabled behavior.
-- Browser console errors.
-
-Browser Developer Tools are used to inspect network requests and frontend behavior.
-
-### 14. Latest Automated Test Results
-
-Latest local test execution:
+Latest local execution:
 
 ```text
-Tests:    25 passed (78 assertions)
-Duration: 0.72 seconds
+Tests:    34 passed (133 assertions)
+Duration: 0.78 seconds
 ```
 
-Frontend production build:
+All 34 automated tests passed.
+
+### 13.2 Manual Testing
+
+Manual frontend testing is documented in:
+
+```text
+tests/manual-test-lab6.md
+```
+
+The manual tests cover:
+
+- Initial loading.
+- Event search and filters.
+- Pagination.
+- URL synchronization.
+- API failure and retry.
+- Registration success.
+- Server-side validation errors.
+- Keyboard navigation.
+- Keyboard activation.
+- Focus visibility.
+- 200% browser zoom.
+- Responsive layout.
+
+All listed Lab 6 manual tests were completed successfully.
+
+## 14. Production Build and Dependency Security
+
+Build the frontend:
 
 ```bash
 npm run build
@@ -396,89 +596,130 @@ npm run build
 
 The Vite production build completed successfully.
 
-### 15. Project Structure
+Vue dependency versions:
+
+- Vue 3.5.42
+- @vitejs/plugin-vue 6.1.2
+- Vite 6.4.6
+
+Dependency security was checked using:
+
+```bash
+npm audit
+```
+
+Latest reported result:
+
+```text
+found 0 vulnerabilities
+```
+
+## 15. Project Structure
 
 ```text
 campus-events-portal/
-|
-|-- app/
-|   |-- Http/
-|   |   |-- Controllers/
-|   |   |   |-- EventController.php
-|   |   |   |-- EventAvailabilityController.php
-|   |   |   |-- RegistrationController.php
-|   |   |
-|   |   |-- Requests/
-|   |       |-- StoreEventRequest.php
-|   |       |-- UpdateEventRequest.php
-|   |       |-- StoreRegistrationRequest.php
-|   |
-|   |-- Models/
-|       |-- Event.php
-|       |-- Registration.php
-|
-|-- database/
-|   |-- factories/
-|   |-- migrations/
-|   |-- seeders/
-|
-|-- resources/
-|   |-- css/
-|   |   |-- app.css
-|   |
-|   |-- js/
-|   |   |-- app.js
-|   |   |-- bootstrap.js
-|   |   |-- modules/
-|   |       |-- event-filter.js
-|   |       |-- registration-form.js
-|   |       |-- event-availability.js
-|   |
-|   |-- views/
-|       |-- layouts/
-|       |-- events/
-|       |-- registrations/
-|
-|-- routes/
-|   |-- web.php
-|
-|-- tests/
-|   |-- Feature/
-|   |   |-- EventCrudTest.php
-|   |   |-- EventPageTest.php
-|   |   |-- ExampleTest.php
-|   |
-|   |-- Unit/
-|
-|-- manual-test.md
-|-- package.json
-|-- package-lock.json
-|-- vite.config.js
-|-- composer.json
-|-- README.md
+│
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── EventController.php
+│   │   │   ├── EventApiController.php
+│   │   │   ├── EventAvailabilityController.php
+│   │   │   └── RegistrationController.php
+│   │   │
+│   │   └── Requests/
+│   │       ├── StoreEventRequest.php
+│   │       ├── UpdateEventRequest.php
+│   │       └── StoreRegistrationRequest.php
+│   │
+│   └── Models/
+│       ├── Event.php
+│       └── Registration.php
+│
+├── database/
+│   ├── factories/
+│   ├── migrations/
+│   └── seeders/
+│
+├── resources/
+│   ├── css/
+│   │   └── app.css
+│   │
+│   ├── js/
+│   │   ├── app.js
+│   │   ├── bootstrap.js
+│   │   │
+│   │   ├── modules/
+│   │   │   ├── event-filter.js
+│   │   │   ├── registration-form.js
+│   │   │   └── event-availability.js
+│   │   │
+│   │   └── vue/
+│   │       ├── EventExplorer.vue
+│   │       │
+│   │       ├── components/
+│   │       │   ├── EventCard.vue
+│   │       │   ├── FilterPanel.vue
+│   │       │   └── RegistrationPanel.vue
+│   │       │
+│   │       └── services/
+│   │           └── events-api.js
+│   │
+│   └── views/
+│       ├── layouts/
+│       ├── events/
+│       └── explorer.blade.php
+│
+├── routes/
+│   └── web.php
+│
+├── tests/
+│   ├── Feature/
+│   │   ├── EventApiTest.php
+│   │   ├── EventCrudTest.php
+│   │   ├── EventPageTest.php
+│   │   └── ExampleTest.php
+│   │
+│   ├── Unit/
+│   └── manual-test-lab6.md
+│
+├── package.json
+├── package-lock.json
+├── vite.config.js
+├── composer.json
+└── README.md
 ```
 
-### 16. Evidence
+## 16. Evidence
 
-Evidence for this lab includes:
+Evidence for Lab 6 includes:
 
-- Laravel application running in the browser.
-- Event listing and event detail pages.
-- Event creation, update, and deletion.
-- Client-side event filtering.
-- Registration form enhancements.
-- Event availability JSON API response.
-- API 404 response for an unknown event.
-- Manual testing results.
-- Browser Developer Tools network and console inspection.
-- `php artisan test` output.
-- `npm run build` output.
+- Vue Event Explorer running in the browser.
+- Vue component source code.
+- Documented component tree.
+- Event search and filtering.
+- Pagination and URL synchronization.
+- API loading and error states.
+- API failure and retry.
+- Registration form using `v-model`.
+- Successful JSON registration.
+- HTTP 422 validation errors.
+- Updated event capacity without full page reload.
+- PHPUnit test results.
+- Keyboard accessibility testing.
+- 200% browser zoom testing.
+- Vite production build output.
+- npm audit security result.
 
-### 17. GitHub Repository
+## 17. GitHub Repository
 
 Repository:
 
 https://github.com/Gourdseven143/lab01-html
+
+Lab 6 Branch:
+
+https://github.com/Gourdseven143/lab01-html/tree/lab6-vue-client-framework
 
 Lab 5 Branch:
 

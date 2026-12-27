@@ -51,6 +51,29 @@ class RegistrationController extends Controller
             ]);
         });
 
+        // Return JSON for Vue Fetch API requests.
+        if ($request->expectsJson()) {
+            $event = Event::withCount('registrations')
+                ->findOrFail($data['event_id']);
+
+            $remaining = max(
+                $event->capacity - $event->registrations_count,
+                0
+            );
+
+            return response()->json([
+                'message' => 'Registration submitted successfully.',
+                'event' => [
+                    'id' => $event->id,
+                    'capacity' => $event->capacity,
+                    'registrations_count' => $event->registrations_count,
+                    'remaining' => $remaining,
+                    'is_available' => $remaining > 0,
+                ],
+            ], 201);
+        }
+
+        // Preserve the original browser form behaviour.
         return redirect()
             ->route('events.show', $data['event_id'])
             ->with('success', 'Registration submitted successfully.');
