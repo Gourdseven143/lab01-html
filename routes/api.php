@@ -8,8 +8,9 @@ Route::prefix('v1')
     ->name('api.v1.')
     ->group(function () {
 
-        // Public authentication endpoint.
+        // Public authentication endpoint with rate limiting.
         Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:5,1')
             ->name('login');
 
         // Protected authentication endpoints.
@@ -20,7 +21,6 @@ Route::prefix('v1')
 
             Route::get('/user', [AuthController::class, 'user'])
                 ->name('user');
-
         });
 
         // Public event API.
