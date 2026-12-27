@@ -96,15 +96,24 @@
             font-weight: bold;
         }
 
-        .form-group input[type="text"],
-        .form-group input[type="email"],
-        .form-group select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 15px;
-        }
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="number"],
+.form-group input[type="datetime-local"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
 
         .form-group input[type="checkbox"] {
             margin-right: 8px;
@@ -116,6 +125,44 @@
             font-size: 14px;
             margin-top: 6px;
         }
+
+
+        /* Pagination */
+main nav[role="navigation"] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+main nav[role="navigation"] a,
+main nav[role="navigation"] span {
+    color: #243b55;
+    margin: 0;
+    text-decoration: none;
+}
+
+main nav[role="navigation"] svg {
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+}
+
+main nav[role="navigation"] a {
+    padding: 6px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+main nav[role="navigation"] a:hover {
+    background-color: #f4f6f9;
+}
+
+main nav[role="navigation"] p {
+    margin: 0;
+}
 
         /* Footer */
         footer {

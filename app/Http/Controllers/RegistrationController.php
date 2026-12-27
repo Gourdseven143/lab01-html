@@ -3,21 +3,56 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRegistrationRequest;
+use App\Models\Event;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RegistrationController extends Controller
 {
     /**
-     * Handle a registration request.
+     * Store a registration using a database transaction.
      */
     public function store(StoreRegistrationRequest $request)
     {
-        // Get validated registration data.
-        $registration = $request->validated();
+        $data = $request->validated();
 
-        // Display the registration confirmation page.
-        // No database persistence is required in Lab 3.
-        return view('registrations.confirmation', [
-            'registration' => $registration,
-        ]);
+        DB::transaction(function () use ($data) {
+
+            // Lock the event row to prevent concurrent overbooking.
+            $event = Event::whereKey($data['event_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Check capacity inside the transaction.
+            $registrationCount = $event->registrations()->count();
+
+            if ($registrationCount >= $event->capacity) {
+                throw ValidationException::withMessages([
+                    'event_id' => 'Sorry, this event is fully booked.',
+                ]);
+            }
+
+            // Check duplicate registration inside the transaction.
+            $alreadyRegistered = $event->registrations()
+                ->where('email', $data['email'])
+                ->exists();
+
+            if ($alreadyRegistered) {
+                throw ValidationException::withMessages([
+                    'email' => 'You have already registered for this event.',
+                ]);
+            }
+
+            // Save registration to the database.
+            $event->registrations()->create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'attendance_mode' => $data['attendance_mode'],
+            ]);
+        });
+
+        return redirect()
+            ->route('events.show', $data['event_id'])
+            ->with('success', 'Registration submitted successfully.');
     }
 }

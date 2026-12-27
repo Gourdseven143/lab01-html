@@ -2,20 +2,38 @@
 
 namespace Tests\Feature;
 
+use App\Models\Event;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class EventPageTest extends TestCase
 {
+    use RefreshDatabase;
+
+    private function createEvent(): Event
+    {
+        return Event::factory()->create([
+            'title' => 'Web Development Workshop',
+            'description' => 'Learn modern web development.',
+            'starts_at' => '2027-05-15 10:00:00',
+            'venue' => 'Computer Science Faculty',
+            'capacity' => 30,
+            'status' => 'upcoming',
+        ]);
+    }
+
     /**
-     * Test that the event list page returns HTTP 200.
+     * Test that the event list page displays database events.
      */
     public function test_event_list_page_returns_successful_response(): void
     {
+        $event = $this->createEvent();
+
         $response = $this->get('/');
 
-        $response->assertStatus(200);
-        $response->assertSee('Upcoming Campus Events');
-        $response->assertSee('Web Development Workshop');
+        $response->assertOk();
+        $response->assertSee($event->title);
+        $response->assertSee($event->venue);
     }
 
     /**
@@ -23,11 +41,13 @@ class EventPageTest extends TestCase
      */
     public function test_known_event_detail_page_returns_successful_response(): void
     {
-        $response = $this->get('/events/1');
+        $event = $this->createEvent();
 
-        $response->assertStatus(200);
-        $response->assertSee('Web Development Workshop');
-        $response->assertSee('Computer Science Faculty');
+        $response = $this->get(route('events.show', $event));
+
+        $response->assertOk();
+        $response->assertSee($event->title);
+        $response->assertSee($event->venue);
     }
 
     /**
@@ -37,7 +57,7 @@ class EventPageTest extends TestCase
     {
         $response = $this->get('/events/999');
 
-        $response->assertStatus(404);
+        $response->assertNotFound();
     }
 
     /**
@@ -45,34 +65,46 @@ class EventPageTest extends TestCase
      */
     public function test_invalid_registration_redirects_back_with_validation_errors(): void
     {
-        $response = $this->from('/events/1')->post('/registrations', [
-            'name' => 'Alex Tan',
-            'email' => 'invalid-email',
-            'event_id' => 1,
-            'attendance_mode' => 'physical',
-            'terms' => '1',
-        ]);
+        $event = $this->createEvent();
 
-        $response->assertRedirect('/events/1');
+        $response = $this->from(route('events.show', $event))
+            ->post(route('registrations.store'), [
+                'name' => 'Alex Tan',
+                'email' => 'invalid-email',
+                'event_id' => $event->id,
+                'attendance_mode' => 'physical',
+                'terms' => '1',
+            ]);
+
+        $response->assertRedirect(route('events.show', $event));
         $response->assertSessionHasErrors('email');
+
+        $this->assertDatabaseCount('registrations', 0);
     }
 
     /**
-     * Test that valid registration displays confirmation.
+     * Test that valid registration is saved and redirects to event details.
      */
-    public function test_valid_registration_displays_confirmation_page(): void
+    public function test_valid_registration_is_saved_successfully(): void
     {
-        $response = $this->post('/registrations', [
+        $event = $this->createEvent();
+
+        $response = $this->post(route('registrations.store'), [
             'name' => 'Alex Tan',
             'email' => 'alex@example.com',
-            'event_id' => 1,
+            'event_id' => $event->id,
             'attendance_mode' => 'physical',
             'terms' => '1',
         ]);
 
-        $response->assertStatus(200);
-        $response->assertSee('Registration Successful!');
-        $response->assertSee('Alex Tan');
-        $response->assertSee('alex@example.com');
+        $response->assertRedirect(route('events.show', $event));
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('registrations', [
+            'event_id' => $event->id,
+            'name' => 'Alex Tan',
+            'email' => 'alex@example.com',
+            'attendance_mode' => 'physical',
+        ]);
     }
 }

@@ -1,116 +1,164 @@
 @extends('layouts.app')
 
-@section('title', $event['name'] . ' - Campus Events Portal')
+@section('title', $event->title . ' - Campus Events Portal')
 
 @section('content')
 
 <div class="container">
 
-    <h2>{{ $event['name'] }}</h2>
+    @if (session('success'))
+        <div class="success">
+            {{ session('success') }}
+        </div>
+    @endif
 
-    <p>{{ $event['description'] }}</p>
+    <h2>{{ $event->title }}</h2>
+
+    <p>{{ $event->description }}</p>
 
     <div class="event-card">
-        <p><strong>Event ID:</strong> {{ $event['id'] }}</p>
-        <p><strong>Date:</strong> {{ $event['date'] }}</p>
-        <p><strong>Location:</strong> {{ $event['location'] }}</p>
+        <p><strong>Event ID:</strong> {{ $event->id }}</p>
+
+        <p>
+            <strong>Date:</strong>
+            {{ $event->starts_at->format('d M Y, h:i A') }}
+        </p>
+
+        <p><strong>Venue:</strong> {{ $event->venue }}</p>
+
+        <p>
+            <strong>Registration:</strong>
+            {{ $event->registrations->count() }} / {{ $event->capacity }}
+        </p>
+
+        <p><strong>Status:</strong> {{ ucfirst($event->status) }}</p>
     </div>
+
+    <h3>Organizer Actions</h3>
+
+    <a href="{{ route('events.edit', $event) }}" class="button">
+        Edit Event
+    </a>
+
+    <form
+        action="{{ route('events.destroy', $event) }}"
+        method="POST"
+        style="display:inline;"
+        onsubmit="return confirm('Are you sure you want to delete this event?');"
+    >
+        @csrf
+        @method('DELETE')
+
+        <button type="submit" class="button">
+            Delete Event
+        </button>
+    </form>
+
+    <hr>
 
     <h3>Register for this Event</h3>
 
-    <form action="{{ route('registrations.store') }}" method="POST">
+    @if ($event->registrations->count() >= $event->capacity)
 
-        @csrf
+        <p class="error">Sorry, this event is fully booked.</p>
 
-        <input
-            type="hidden"
-            name="event_id"
-            value="{{ $event['id'] }}"
-        >
+    @else
 
-        <div class="form-group">
-            <label for="name">Full Name:</label>
+        <form action="{{ route('registrations.store') }}" method="POST">
+
+            @csrf
 
             <input
-                type="text"
-                id="name"
-                name="name"
-                value="{{ old('name') }}"
-                required
+                type="hidden"
+                name="event_id"
+                value="{{ $event->id }}"
             >
 
-            @error('name')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+            <div class="form-group">
+                <label for="name">Full Name:</label>
 
-        <div class="form-group">
-            <label for="email">Email Address:</label>
-
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ old('email') }}"
-                required
-            >
-
-            @error('email')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="attendance_mode">Attendance Mode:</label>
-
-            <select
-                id="attendance_mode"
-                name="attendance_mode"
-                required
-            >
-                <option value="">Select attendance mode</option>
-
-                <option
-                    value="physical"
-                    {{ old('attendance_mode') == 'physical' ? 'selected' : '' }}
-                >
-                    Physical
-                </option>
-
-                <option
-                    value="online"
-                    {{ old('attendance_mode') == 'online' ? 'selected' : '' }}
-                >
-                    Online
-                </option>
-            </select>
-
-            @error('attendance_mode')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label>
                 <input
-                    type="checkbox"
-                    name="terms"
-                    value="1"
-                    {{ old('terms') ? 'checked' : '' }}
+                    type="text"
+                    id="name"
+                    name="name"
+                    value="{{ old('name') }}"
+                    required
                 >
-                I accept the terms and conditions.
-            </label>
 
-            @error('terms')
-                <p class="error">{{ $message }}</p>
-            @enderror
-        </div>
+                @error('name')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <button type="submit" class="button">
-            Submit Registration
-        </button>
+            <div class="form-group">
+                <label for="email">Email Address:</label>
 
-    </form>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ old('email') }}"
+                    required
+                >
+
+                @error('email')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="attendance_mode">Attendance Mode:</label>
+
+                <select
+                    id="attendance_mode"
+                    name="attendance_mode"
+                    required
+                >
+                    <option value="">Select attendance mode</option>
+
+                    <option
+                        value="physical"
+                        {{ old('attendance_mode') == 'physical' ? 'selected' : '' }}
+                    >
+                        Physical
+                    </option>
+
+                    <option
+                        value="online"
+                        {{ old('attendance_mode') == 'online' ? 'selected' : '' }}
+                    >
+                        Online
+                    </option>
+                </select>
+
+                @error('attendance_mode')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input
+                        type="checkbox"
+                        name="terms"
+                        value="1"
+                        {{ old('terms') ? 'checked' : '' }}
+                    >
+                    I accept the terms and conditions.
+                </label>
+
+                @error('terms')
+                    <p class="error">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <button type="submit" class="button">
+                Submit Registration
+            </button>
+
+        </form>
+
+    @endif
 
     <br>
 

@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Event;
+use App\Models\Registration;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,11 +13,32 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $statuses = [
+            'upcoming',
+            'ongoing',
+            'completed',
+            'cancelled',
+        ];
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach (range(1, 12) as $number) {
+            $capacity = fake()->numberBetween(20, 100);
+
+            $event = Event::factory()->create([
+                'title' => "Campus Event {$number}",
+                'capacity' => $capacity,
+                'status' => $statuses[($number - 1) % count($statuses)],
+            ]);
+
+            // Create registrations without exceeding event capacity.
+            $registrationCount = fake()->numberBetween(
+                0,
+                $capacity
+            );
+
+            Registration::factory()
+                ->count($registrationCount)
+                ->for($event)
+                ->create();
+        }
     }
 }
